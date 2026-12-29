@@ -1,5 +1,5 @@
 ; AutoBOM Windows 客户端：Setup.exe 向导安装（Inno Setup 6）。
-; 安装包内置下载授权密钥（InstallKey），从 HK-VPS 静态目录 /assets/autobom/windows/ 拉取客户端安装包直装。
+; 安装包内置下载授权密钥（InstallKey），从官网静态目录 /assets/autobom/windows/ 拉取客户端安装包直装。
 ; 编译：iscc /DMyAppVersion=2.37.0 /DInstallKey=<授权密钥> autobom-windows.iss
 
 #define MyAppName "AutoBOM Windows"

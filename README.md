@@ -8,7 +8,7 @@ PySide6 / Qt（官方 LGPL 绑定，**不使用 PyQt**）实现的 AutoBOM Windo
 - **命令行与图形界面共用核心**：没有显示环境或加 `--cli` 时走命令行；Windows 桌面下打开 PySide6 主窗口。
 - **两种分发形式**：
   1. **解压免安装**：`AutoBOM-Windows-portable-<版本>.zip`，非管理员权限可直接解压运行（`AutoBOM-Windows.exe`）；
-  2. **Setup.exe 向导安装**：`AutoBOM-Windows-Setup-<版本>.exe`（Inno Setup），安装包内置下载授权密钥（`AUTOBOM_INSTALL_KEY`），从 HK-VPS 的静态目录 `https://autobom.cn/assets/autobom/windows/` 取包直装，不要求管理员权限。
+  2. **Setup.exe 向导安装**：`AutoBOM-Windows-Setup-<版本>.exe`（Inno Setup），安装包内置下载授权密钥（`AUTOBOM_INSTALL_KEY`），从官网的静态目录 `https://autobom.cn/assets/autobom/windows/` 取包直装，不要求管理员权限。
 
 ## 本地运行
 

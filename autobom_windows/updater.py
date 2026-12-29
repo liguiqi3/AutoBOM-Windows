@@ -1,4 +1,4 @@
-"""客户端更新 / 安装包下载：Setup.exe 内置的下载授权密钥 + HK-VPS 静态目录。
+"""客户端更新 / 安装包下载：Setup.exe 内置的下载授权密钥 + 官网静态目录。
 
 - 下载源：https://autobom.cn/assets/autobom/windows/（VPS 的静态目录；latest.json 给出当前版本与文件校验和）
 - 授权密钥：安装包（Setup.exe）与免安装包（install.key）里内置；离线校验格式，联网时随请求头带上鉴权
