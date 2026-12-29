@@ -30,6 +30,13 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: python -m pytest -q
+      - name: 打包入口冒烟（不加载窗口也能走 --cli/--version）
+        run: |
+          set -e
+          python -m autobom_windows --version
+          python -m autobom_windows --cli --version | grep -q "AutoBOM Windows"
+          python -m autobom_windows --help >/dev/null
+          python -c "import autobom_windows.app as a; print(sorted(n for n in dir(a) if not n.startswith('_')))"
       - name: 安装授权密钥格式检查
         run: python scripts/install_key_check.py
 
