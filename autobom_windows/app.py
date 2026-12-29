@@ -13,7 +13,8 @@ def main(argv: list[str] | None = None) -> int:
     if "--cli" in args or "--version" in args or "-h" in args or "--help" in args:
         from autobom_windows.cli import run
 
-        return run(args[1:])
+        rest = [item for item in args[1:] if item != "--cli"]
+        return run(rest)
     try:
         from autobom_windows.gui import main as gui_main
     except Exception:  # 没有 PySide6 或没有桌面时退回命令行

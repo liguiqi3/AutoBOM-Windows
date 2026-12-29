@@ -27,3 +27,11 @@ def test_main_window_offscreen(tmp_path):
     window.close()
     store.close()
     del app
+
+
+def test_app_cli_entry_strips_cli_flag(tmp_path):
+    from autobom_windows.app import main
+
+    db = str(tmp_path / "cli.db")
+    assert main(["AutoBOM-Windows.exe", "--cli", "--db", db, "materials-add", "--code", "M-1", "--name", "Resistor", "--mpn", "PN-1", "--package", "0603"]) == 0
+    assert main(["AutoBOM-Windows.exe", "--version"]) == 0
