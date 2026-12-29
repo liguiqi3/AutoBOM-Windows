@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autobom-windows"
-version = "2.37.0"
+version = "2.39.0"
 description = "AutoBOM Windows 桌面客户端（PySide6 / Qt）：离线本地模式，解压免安装与 Setup.exe 向导安装；与 AutoBOM Web 同版本号"
 readme = "README.md"
 license = { text = "Apache-2.0" }
