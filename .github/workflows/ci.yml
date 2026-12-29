@@ -4,7 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
+    workflow_dispatch:
+      inputs:
+        version:
+          description: "与 Web 对齐的版本号（如 2.39.0），仅用于发布同步"
+          required: false
+  repository_dispatch:
+    types: [web-release]
 
 jobs:
   linux-test:
@@ -52,14 +58,13 @@ jobs:
             dist/AutoBOM-Windows-Setup-*.exe
             dist/latest.json
 
-  release:
-    if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')
-    needs: [linux-test, windows-build]
+  sync-web-release:
+    # 客户端版本号完全跟随 Web：Web 仓库发布 vX.Y.Z 后通过 repository_dispatch（web-release）触发这里，或手动 workflow_dispatch 指定版本
+    # 步骤：把版本号写进 pyproject/version.py/package.json → 提交 chore(release) → 打同名 tag → 建 Release 并附带 windows-build 产物
+    if: (github.event_name == 'repository_dispatch' && github.event.action == 'web-release') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
-      issues: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,31 +76,22 @@ jobs:
         with:
           name: autobom-windows-${{ github.sha }}
           path: dist
-      - name: 安装发布插件
-        run: npm install --no-save semantic-release @semantic-release/commit-analyzer @semantic-release/release-notes-generator @semantic-release/exec @semantic-release/git @semantic-release/github conventional-changelog-conventionalcommits
-      - name: 发布（semantic-release，版本号与 Web 仓库对齐）
+      - name: 同步 Web 版本号并发布
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
-
-  sync-web-tag:
-    # 客户端与 Web 完全同步 tag：Web 仓库发版（liguiqi3/AutoBOM 的 Release 发布）后，用 repository_dispatch 触发本仓库打同名 tag
-    if: github.event_name == 'repository_dispatch' && github.event.action == 'web-release'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: 同步 Web 版本标签
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ github.event.client_payload.version }}
+          WEB_VERSION: ${{ github.event.client_payload.version || github.event.inputs.version }}
         run: |
-          echo "Web released $VERSION"
+          set -e
+          V="${WEB_VERSION#v}"
+          [ -n "$V" ] || { echo "没有给出 Web 版本号"; exit 1; }
+          echo "同步 Web 版本：$V"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git rev-parse "v$VERSION" >/dev/null 2>&1 || git ls-remote --tags origin "v$VERSION" | grep -q "refs/tags/v$VERSION"; then echo "tag v$VERSION already exists"; exit 0; fi
-          git tag -a "v$VERSION" -m "AutoBOM v$VERSION（与 Web 仓库 liguiqi3/AutoBOM 同步）"
-          git push origin "v$VERSION"
+          node scripts/sync-version.cjs "$V"
+          python3 scripts/install_key_check.py
+          git add pyproject.toml autobom_windows/version.py package.json
+          if git diff --cached --quiet; then echo "版本号已经是 $V"; else git commit -m "chore(release): v$V [skip ci]"; git push origin HEAD:main; fi
+          if git ls-remote --tags origin "refs/tags/v$V" | grep -q "refs/tags/v$V"; then echo "tag v$V 已在"; else git tag -a "v$V" -m "AutoBOM v$V（与 Web 仓库 liguiqi3/AutoBOM 同步）"; git push origin "v$V"; fi
+          BODY="从 AutoBOM Web v$V 同步的 Windows 桌面客户端版本（PySide6 / Qt，离线本地模式）。\n\n- Web 对应版本：https://github.com/liguiqi3/AutoBOM/releases/tag/v$V\n- 免安装包：AutoBOM-Windows-portable-$V.zip（解压即用，不需要管理员）\n- 向导安装：AutoBOM-Windows-Setup-$V.exe（在线安装器，从官网静态目录下载并按 SHA-256 校验后安装）"
+          gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "v$V" --repo "$GITHUB_REPOSITORY" --verify-tag --title "v$V" --notes "$(printf "$BODY")" dist/AutoBOM-Windows-portable-*.zip dist/AutoBOM-Windows-Setup-*.exe dist/latest.json
+

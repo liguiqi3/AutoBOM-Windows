@@ -24,6 +24,6 @@ python -m autobom_windows.cli export 1 out.csv
 
 ## 发布
 
-- semantic-release（`release.config.cjs`）：`feat` 升次版本、`fix` 升修订号、`BREAKING CHANGE` 升主版本；发布时同步 `pyproject.toml` 与 `autobom_windows/version.py`，上传免安装 ZIP 与 Setup.exe 到 GitHub Release。
-- 与 AutoBOM Web 的关联：两边版本号一致，Release 正文回链 `https://github.com/liguiqi3/AutoBOM/releases/tag/v<版本号>`；官网「发版计划」页 `/devplan` 的 Windows 条目链接本仓库与客户端下载目录。
+- 客户端版本号完全跟随 Web 仓库（`liguiqi3/AutoBOM`）：Web 发布 `vX.Y.Z` 后，GitHub Actions 的 `sync-web-release` 作业（`repository_dispatch` 事件 `web-release`，或 `workflow_dispatch` 指定 `version`）把版本号写进 `pyproject.toml` / `autobom_windows/version.py` / `package.json`，提交 `chore(release): vX.Y.Z [skip ci]`、打同名 tag、建 Release 并上传免安装 ZIP、在线 Setup.exe 与 `latest.json`。
 - Windows 产物在 GitHub Actions `windows-latest` 上构建（`scripts/build_windows_bundle.py`）；本机（Linux 开发机）只做离线核心测试与脚本校验。
+- 与 AutoBOM Web 的 Release 互相链接（`https://github.com/liguiqi3/AutoBOM/releases/tag/v<版本号>`）；官网「发版计划」页 `/devplan` 的 Windows 条目链接本仓库与下载目录 `https://autobom.cn/assets/autobom/windows/`。
