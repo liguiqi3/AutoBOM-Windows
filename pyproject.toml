@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autobom-windows"
+version = "2.37.0"
+description = "AutoBOM Windows 桌面客户端（PySide6 / Qt）：离线本地模式，解压免安装与 Setup.exe 向导安装；与 AutoBOM Web 同版本号"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["PySide6-Essentials>=6.8,<7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-qt>=4.4"]
+
+[project.scripts]
+autobom-windows = "autobom_windows.app:main"
+
+[tool.setuptools.packages.find]
+include = ["autobom_windows*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 安装依赖（PySide6 / pthread 离屏测试）
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libxcb-cursor0 libxkbcommon-x11-0
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: 单元测试（离线核心 + GUI 无头冒烟）
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
+      - name: 安装授权密钥格式检查
+        run: python scripts/install_key_check.py
+
+  windows-build:
+    needs: linux-test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 安装依赖与 PyInstaller / Inno Setup
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" pyinstaller
+          choco install innosetup -y --no-progress
+      - name: 构建免安装 ZIP 与 Setup.exe
+        env:
+          AUTOBOM_INSTALL_KEY: ${{ secrets.AUTOBOM_INSTALL_KEY }}
+        run: python scripts/build_windows_bundle.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autobom-windows-${{ github.sha }}
+          path: |
+            dist/AutoBOM-Windows-portable-*.zip
+            dist/AutoBOM-Windows-Setup-*.exe
+            dist/latest.json
