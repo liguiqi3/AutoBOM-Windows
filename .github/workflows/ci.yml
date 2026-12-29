@@ -51,3 +51,49 @@ jobs:
             dist/AutoBOM-Windows-portable-*.zip
             dist/AutoBOM-Windows-Setup-*.exe
             dist/latest.json
+
+  release:
+    if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')
+    needs: [linux-test, windows-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: autobom-windows-${{ github.sha }}
+          path: dist
+      - name: 发布（semantic-release，版本号与 Web 仓库对齐）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --yes semantic-release
+
+  sync-web-tag:
+    # 客户端与 Web 完全同步 tag：Web 仓库发版（liguiqi3/AutoBOM 的 Release 发布）后，用 repository_dispatch 触发本仓库打同名 tag
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'web-release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 同步 Web 版本标签
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ github.event.client_payload.version }}
+        run: |
+          echo "Web released $VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "v$VERSION" >/dev/null 2>&1 || git ls-remote --tags origin "v$VERSION" | grep -q "refs/tags/v$VERSION"; then echo "tag v$VERSION already exists"; exit 0; fi
+          git tag -a "v$VERSION" -m "AutoBOM v$VERSION（与 Web 仓库 liguiqi3/AutoBOM 同步）"
+          git push origin "v$VERSION"

@@ -9,6 +9,7 @@ module.exports = {
     [
       '@semantic-release/exec',
       {
+        // 版本号由 Web 仓库主导：客户端发布时先取 Web 同版本（git 标签一致），并同步本仓库版本号
         prepareCmd:
           "node scripts/sync-version.cjs ${nextRelease.version} && python -m pytest -q && python scripts/install_key_check.py",
       },
@@ -17,7 +18,8 @@ module.exports = {
     [
       '@semantic-release/github',
       {
-        assets: [{ path: 'dist/AutoBOM-Windows-portable-*.zip' }, { path: 'dist/AutoBOM-Windows-Setup-*.exe' }],
+        // Release 正文回链 Web 仓库同版本 Release；构建产物（免安装 ZIP + 在线 Setup.exe）由 windows-build 作业构建后上传
+        assets: [{ path: 'dist/AutoBOM-Windows-portable-*.zip' }, { path: 'dist/AutoBOM-Windows-Setup-*.exe' }, { path: 'dist/latest.json' }],
       },
     ],
   ],
