@@ -9,7 +9,7 @@ description = "AutoBOM Windows 桌面客户端（PySide6 / Qt）：离线本地�
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
-dependencies = ["PySide6-Essentials>=6.8,<6.12"]
+dependencies = ["PySide6-Essentials>=6.8,<6.11"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-qt>=4.4"]
