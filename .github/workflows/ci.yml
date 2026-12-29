@@ -62,7 +62,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           python -c "from PySide6.QtWidgets import QApplication, QMainWindow; app = QApplication([]); w = QMainWindow(); print('Qt ok', app.platformName())"
-          python -m autobom_windows --cli --version
+          python -m autobom_windows.app --cli --version
       - uses: actions/upload-artifact@v4
         with:
           name: autobom-windows-${{ github.sha }}
