@@ -56,7 +56,7 @@ jobs:
       - name: 构建免安装 ZIP 与 Setup.exe
         env:
           AUTOBOM_INSTALL_KEY: ${{ secrets.AUTOBOM_INSTALL_KEY }}
-        run: python scripts/build_windows_bundle.py
+        run: python scripts/build_windows_bundle.py --version "$(node -p "require('./package.json').version")"
       - name: Windows 打包冒烟（离屏平台加载 PySide6 与 QtWidgets）
         env:
           QT_QPA_PLATFORM: offscreen

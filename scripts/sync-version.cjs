@@ -10,6 +10,10 @@ if (!/^\d+\.\d+\.\d+$/.test(version || '')) {
 const root = path.resolve(__dirname, '..')
 const pyproject = path.join(root, 'pyproject.toml')
 fs.writeFileSync(pyproject, fs.readFileSync(pyproject, 'utf8').replace(/^version = ".*"$/m, `version = "${version}"`))
+const pkg = path.join(root, 'package.json')
+const pkgJson = JSON.parse(fs.readFileSync(pkg, 'utf8'))
+pkgJson.version = version
+fs.writeFileSync(pkg, JSON.stringify(pkgJson, null, 2) + '\n')
 const versionPy = path.join(root, 'autobom_windows', 'version.py')
 fs.writeFileSync(versionPy, `"""客户端版本号：与 AutoBOM Web 同版本的单一来源（发布时由 semantic-release 写入）。"""\n\n__version__ = "${version}"\n`)
 console.log('版本号已同步到', version)

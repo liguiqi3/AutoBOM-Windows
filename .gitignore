@@ -6,3 +6,4 @@ build/
 *.egg-info/
 .venv/
 autobom-windows-start.log
+autobom-windows-gui.log
