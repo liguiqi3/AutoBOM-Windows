@@ -6,6 +6,22 @@ from pathlib import Path
 
 _GUI_IMPORT_ERROR = ""
 try:
+    # 打包后的 exe 里 Qt 的插件在 PySide6/plugins（platforms/qwindows.dll 等），必须显式指给 Qt 查找路径；
+    # 否则即使 QtCore 能导入，QApplication 也会找不到平台插件
+    import os
+    import sys as _sys
+
+    if getattr(_sys, "frozen", False):
+        _base = os.path.dirname(_sys.executable)
+        _internal = os.path.join(_base, "_internal")
+        _pyside_root = os.path.join(_internal, "PySide6")
+        if os.path.isdir(_pyside_root):
+            if _pyside_root not in _sys.path:
+                _sys.path.insert(0, _pyside_root)
+            if _internal not in _sys.path:
+                _sys.path.insert(0, _internal)
+            os.environ.setdefault("QT_PLUGIN_PATH", os.path.join(_pyside_root, "plugins"))
+            os.environ.setdefault("QML_IMPORT_PATH", os.path.join(_pyside_root, "qml"))
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (
         QApplication,
