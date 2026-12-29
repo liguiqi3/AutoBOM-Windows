@@ -109,5 +109,14 @@ jobs:
           if git diff --cached --quiet; then echo "版本号已经是 $V"; else git commit -m "chore(release): v$V [skip ci]"; git push origin HEAD:main; fi
           if git ls-remote --tags origin "refs/tags/v$V" | grep -q "refs/tags/v$V"; then echo "tag v$V 已在"; else git tag -a "v$V" -m "AutoBOM v$V（与 Web 仓库 liguiqi3/AutoBOM 同步）"; git push origin "v$V"; fi
           BODY="从 AutoBOM Web v$V 同步的 Windows 桌面客户端版本（PySide6 / Qt，离线本地模式）。\n\n- Web 对应版本：https://github.com/liguiqi3/AutoBOM/releases/tag/v$V\n- 免安装包：AutoBOM-Windows-portable-$V.zip（解压即用，不需要管理员）\n- 向导安装：AutoBOM-Windows-Setup-$V.exe（在线安装器，从官网静态目录下载并按 SHA-256 校验后安装）"
-          gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "v$V" --repo "$GITHUB_REPOSITORY" --verify-tag --title "v$V" --notes "$(printf "$BODY")" dist/AutoBOM-Windows-portable-*.zip dist/AutoBOM-Windows-Setup-*.exe dist/latest.json
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Release 已在：替换附件为本次构建产物（旧版本的附件一并删掉）
+            gh release upload "v$V" --repo "$GITHUB_REPOSITORY" --clobber dist/AutoBOM-Windows-portable-*.zip dist/AutoBOM-Windows-Setup-*.exe dist/latest.json
+            gh release edit "v$V" --repo "$GITHUB_REPOSITORY" --title "v$V" --notes "$(printf "$BODY")"
+            gh release view "v$V" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | while read -r name; do
+              case "$name" in "AutoBOM-Windows-portable-$V.zip"|"AutoBOM-Windows-Setup-$V.exe"|"latest.json") ;; *) gh release delete-asset "v$V" "$name" --repo "$GITHUB_REPOSITORY" --yes;; esac
+            done
+          else
+            gh release create "v$V" --repo "$GITHUB_REPOSITORY" --verify-tag --title "v$V" --notes "$(printf "$BODY")" dist/AutoBOM-Windows-portable-*.zip dist/AutoBOM-Windows-Setup-*.exe dist/latest.json
+          fi
 
