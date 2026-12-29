@@ -30,18 +30,9 @@ def build_portable(out_dir: Path, version: str) -> Path:
     if os.name != "nt":
         raise SystemExit("免安装包需要用 PyInstaller 在 Windows 上构建（CI 的 windows-latest 作业）")
     target = out_dir / "AutoBOM-Windows"
-    # PySide6 6.8+ 的 Qt6Core 依赖 icuuc.dll / icudt.dll 等 ICU 运行库（在 PySide6 安装目录里），
-    # PyInstaller 的钩子没有带齐：显式把 PySide6 目录下的 icu*.dll 加进打包目录，否则运行时导入 QtCore 报
-    # 「DLL load failed while importing QtCore」
+    # PySide6 6.10 起 Qt6Core 依赖 icuuc.dll 但 wheel 不带 ICU 运行库，打包后导入 QtCore 会报 DLL load failed；
+    # pyproject.toml 把 PySide6-Essentials 锁在 <6.10（6.8 / 6.9 的 Qt6Core 不依赖 ICU）
     extra_args: list[str] = []
-    try:
-        import PySide6 as _pyside
-
-        pyside_dir = Path(_pyside.__file__).resolve().parent
-        for icu in sorted(pyside_dir.glob("icu*.dll")):
-            extra_args += ["--add-binary", f"{icu};PySide6"]
-    except Exception:
-        pass
     subprocess.run(
         [
             sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--name", "AutoBOM-Windows",
