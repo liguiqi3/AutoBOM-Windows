@@ -40,6 +40,6 @@ Filename: "{app}\AutoBOM-Windows.exe"; Description: "启动 {#MyAppName}"; Flags
 [Code]
 function InitializeSetup(): Boolean;
 begin
-  { 把内置授权密钥交给安装过程（写入 {app}\install.key，供离线模式校验与升级） }
+  // 安装授权密钥已由打包脚本写入免安装目录的 install.key，随安装复制到安装目录（离线模式启动时校验）
   Result := True;
 end;
