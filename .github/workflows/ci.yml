@@ -71,10 +71,12 @@ jobs:
         with:
           name: autobom-windows-${{ github.sha }}
           path: dist
+      - name: 安装发布插件
+        run: npm install --no-save semantic-release @semantic-release/commit-analyzer @semantic-release/release-notes-generator @semantic-release/exec @semantic-release/git @semantic-release/github conventional-changelog-conventionalcommits
       - name: 发布（semantic-release，版本号与 Web 仓库对齐）
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes semantic-release
+        run: npx semantic-release
 
   sync-web-tag:
     # 客户端与 Web 完全同步 tag：Web 仓库发版（liguiqi3/AutoBOM 的 Release 发布）后，用 repository_dispatch 触发本仓库打同名 tag
