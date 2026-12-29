@@ -1,0 +1,2 @@
+start argv=['AutoBOM-Windows.exe', '--cli', '--db', '/tmp/pytest-of-lgq/pytest-11/test_app_cli_entry_strips_cli_0/cli.db', 'materials-add', '--code', 'M-1', '--name', 'Resistor', '--mpn', 'PN-1', '--package', '0603'] frozen=False
+start argv=['AutoBOM-Windows.exe', '--version'] frozen=False

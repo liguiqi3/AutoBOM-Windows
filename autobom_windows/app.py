@@ -10,6 +10,13 @@ import sys
 
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv if argv is None else argv)
+    try:
+        import os
+
+        with open(os.path.join(os.environ.get("TEMP", "."), "autobom-windows-start.log"), "a", encoding="utf-8") as handle:
+            handle.write(f"start argv={args!r} frozen={getattr(sys, 'frozen', False)}\n")
+    except OSError:
+        pass
     if "--cli" in args or "--version" in args or "-h" in args or "--help" in args:
         from autobom_windows.cli import run
 
