@@ -34,4 +34,6 @@ def test_app_cli_entry_strips_cli_flag(tmp_path):
 
     db = str(tmp_path / "cli.db")
     assert main(["AutoBOM-Windows.exe", "--cli", "--db", db, "materials-add", "--code", "M-1", "--name", "Resistor", "--mpn", "PN-1", "--package", "0603"]) == 0
-    assert main(["AutoBOM-Windows.exe", "--version"]) == 0
+    with pytest.raises(SystemExit) as excinfo:
+        main(["AutoBOM-Windows.exe", "--version"])
+    assert excinfo.value.code == 0
