@@ -117,7 +117,9 @@ class MainWindow(QMainWindow):  # type: ignore[misc]
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
-    if "--cli" in argv or QApplication is None or not (sys.platform.startswith("win") or sys.platform == "darwin" or __import__("os").environ.get("DISPLAY")):
+    os = __import__("os")
+    has_display = bool(os.environ.get("QT_QPA_PLATFORM")) or sys.platform.startswith("win") or sys.platform == "darwin" or bool(os.environ.get("DISPLAY"))
+    if "--cli" in argv or QApplication is None or not has_display:
         from .cli import run
 
         try:
