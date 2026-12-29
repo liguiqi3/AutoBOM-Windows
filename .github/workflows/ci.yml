@@ -72,10 +72,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      # 触发方式是 repository_dispatch（不在同一运行里构建）或 workflow_dispatch：沿用 main 上最近一次成功 push 运行的 windows 产物
       - uses: actions/download-artifact@v4
         with:
           name: autobom-windows-${{ github.sha }}
           path: dist
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.run_id || '' }}
       - name: 同步 Web 版本号并发布
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
