@@ -33,16 +33,10 @@ jobs:
       - name: 打包入口冒烟（不加载窗口也能走 --cli/--version）
         run: |
           set -e
-          python -m autobom_windows --version
-          python -m autobom_windows --cli --version | grep -q "AutoBOM Windows"
-          python -m autobom_windows --help >/dev/null
-          # 打印打包入口的导入链（不含函数体），确认 --cli 分支在哪一步
-          python - <<'PY'
-          import dis, sys
-          sys.path.insert(0, ".")
-          from autobom_windows import app
-          dis.dis(app.main)
-          PY
+          python -c "import autobom_windows.app as a; print(sorted(n for n in dir(a) if not n.startswith('_')))"
+          python -m autobom_windows.app --version
+          python -m autobom_windows.app --cli --version | grep -q "AutoBOM Windows"
+          python -m autobom_windows.app --help >/dev/null
       - name: 安装授权密钥格式检查
         run: python scripts/install_key_check.py
 
