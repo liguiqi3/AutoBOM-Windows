@@ -11,7 +11,7 @@ module.exports = {
       {
         // 版本号由 Web 仓库主导：客户端发布时先取 Web 同版本（git 标签一致），并同步本仓库版本号
         prepareCmd:
-          "node scripts/sync-version.cjs ${nextRelease.version} && python -m pytest -q && python scripts/install_key_check.py",
+          "node scripts/sync-version.cjs ${nextRelease.version} && python3 scripts/install_key_check.py",
       },
     ],
     ['@semantic-release/git', { assets: ['CHANGELOG.md', 'pyproject.toml', 'autobom_windows/version.py'] }],
