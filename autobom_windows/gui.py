@@ -22,6 +22,13 @@ try:
                 _sys.path.insert(0, _internal)
             os.environ.setdefault("QT_PLUGIN_PATH", os.path.join(_pyside_root, "plugins"))
             os.environ.setdefault("QML_IMPORT_PATH", os.path.join(_pyside_root, "qml"))
+            # 无控制台的窗口程序里 os.add_dll_directory 才能让 Windows 在 _internal 与 PySide6 目录里找 DLL
+            try:
+                os.add_dll_directory(_pyside_root)
+                os.add_dll_directory(_internal)
+                os.add_dll_directory(os.path.join(_internal, "shiboken6"))
+            except (AttributeError, OSError):
+                pass
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (
         QApplication,
