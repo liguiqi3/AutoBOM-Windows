@@ -57,6 +57,12 @@ jobs:
         env:
           AUTOBOM_INSTALL_KEY: ${{ secrets.AUTOBOM_INSTALL_KEY }}
         run: python scripts/build_windows_bundle.py
+      - name: Windows 打包冒烟（离屏平台加载 PySide6 与 QtWidgets）
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -c "from PySide6.QtWidgets import QApplication, QMainWindow; app = QApplication([]); w = QMainWindow(); print('Qt ok', app.platformName())"
+          python -m autobom_windows --cli --version
       - uses: actions/upload-artifact@v4
         with:
           name: autobom-windows-${{ github.sha }}
