@@ -24,15 +24,9 @@ def main(argv: list[str] | None = None) -> int:
         return run(rest)
     try:
         from autobom_windows.gui import main as gui_main
-    except Exception:  # 没有 PySide6：退回命令行；没有子命令时静默退出
-        if len(args) <= 1:
-            return 1
-        from autobom_windows.cli import run
 
-        return run(args[1:])
-    try:
         return gui_main(args)
-    except Exception:  # 窗口起不来（导入或初始化失败）：写日志后退出，不弹命令行用法
+    except Exception:  # 窗口导入/初始化失败：写日志后退出，没有子命令时也不弹命令行用法
         import os, traceback
 
         log_path = os.path.join(os.environ.get("TEMP", "."), "autobom-windows-gui.log")
@@ -41,6 +35,10 @@ def main(argv: list[str] | None = None) -> int:
                 handle.write(traceback.format_exc())
         except OSError:
             pass
+        if len(args) > 1 and "--cli" in args:
+            from autobom_windows.cli import run
+
+            return run([item for item in args[1:] if item != "--cli"])
         return 1
 
 

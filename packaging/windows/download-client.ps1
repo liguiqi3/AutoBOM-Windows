@@ -1,4 +1,4 @@
-# AutoBOM Windows 客户端安装器：从官网静态目录下载并安装（Inno Setup 的在线安装模式，行业主流做法）。
+﻿# AutoBOM Windows 客户端安装器：从官网静态目录下载并安装（Inno Setup 的在线安装模式，行业主流做法）。
 #   1. 读 {BaseUrl}/latest.json（失败则退回按 Version 猜文件名）
 #   2. 下载 AutoBOM-Windows-portable-<Version>.zip 到临时目录，核对 SHA-256
 #   3. 解压到 TargetDir（不需要管理员权限）
@@ -17,7 +17,7 @@ try {
   try {
     $manifest = Invoke-RestMethod -Uri "$BaseUrl/latest.json" -UseBasicParsing -TimeoutSec 30
   } catch {
-    Write-Host "latest.json 没有取到：$($_.Exception.Message)，改用按版本号拼接的文件名"
+    Write-Host ("latest.json 没有取到：" + $_.Exception.Message); Write-Host "改用按版本号拼接的文件名"
   }
   $portable = "AutoBOM-Windows-portable-$Version.zip"
   $expectedHash = $null
@@ -41,11 +41,20 @@ try {
   New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
   Expand-Archive -Path $tmp -DestinationPath $TargetDir -Force
   Remove-Item -Force $tmp -ErrorAction SilentlyContinue
-  # 解压后可能多一层 AutoBOM-Windows 目录：把可执行文件提到安装目录根
+  # 解压后可能多一层 AutoBOM-Windows 目录（便携包目录结构如此）：把里面的内容复制到安装目录根，
+  # 再删掉内层目录。不用「目录移动/重命名」是因为解压出来的目录在这台机器上移动会报拒绝访问（权限继承问题）
   $exe = Get-ChildItem -Path $TargetDir -Recurse -Filter "AutoBOM-Windows.exe" | Select-Object -First 1
   if (-not $exe) { Fail "解压后没有找到 AutoBOM-Windows.exe" }
-  if ($exe.DirectoryName -ne (Resolve-Path $TargetDir).Path) {
-    Get-ChildItem -Path $exe.DirectoryName -Force | Move-Item -Destination $TargetDir -Force
+  $inner = $exe.Directory
+  $rootPath = (Resolve-Path $TargetDir).Path
+  if ($inner.FullName -ne $rootPath) {
+    $nestedRoot = $rootPath.TrimEnd('\') + '\'
+    Get-ChildItem -Path $inner.FullName -Force | ForEach-Object {
+      $dest = Join-Path $rootPath $_.Name
+      if ($nestedRoot.StartsWith($dest + '\')) { return }
+      Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force
+    }
+    Remove-Item -Recurse -Force $inner.FullName -ErrorAction SilentlyContinue
   }
   "AUTOBOM-WIN-INSTALLED-$Version" | Set-Content -Path (Join-Path $TargetDir "install.key") -Encoding ASCII
   Write-Host "安装完成：$TargetDir"

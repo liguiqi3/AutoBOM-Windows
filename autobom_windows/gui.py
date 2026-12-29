@@ -119,21 +119,30 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     os = __import__("os")
     has_display = bool(os.environ.get("QT_QPA_PLATFORM")) or sys.platform.startswith("win") or sys.platform == "darwin" or bool(os.environ.get("DISPLAY"))
-    if "--cli" in argv or QApplication is None or not has_display:
+    if "--cli" in argv or "--version" in argv or "-h" in argv or "--help" in argv:
         from .cli import run
 
         try:
-            return run(argv[1:])
+            return run([a for a in argv[1:] if a != "--cli"])
         except SystemExit:
             raise
         except Exception as exc:  # 窗口程序没有控制台：把失败写进日志文件，方便排查
-            import os, traceback
+            import traceback
 
             log_path = os.path.join(os.environ.get("TEMP", "."), "autobom-windows-cli.log")
             with open(log_path, "w", encoding="utf-8") as handle:
                 handle.write(traceback.format_exc())
             print(f"CLI 失败：{exc}（详见 {log_path}）", file=sys.stderr)
             return 1
+    if QApplication is None or not has_display:
+        from .cli import run
+
+        if len(argv) > 1:
+            try:
+                return run(argv[1:])
+            except SystemExit:
+                raise
+        return 1
     from .cli import build_parser
     from .store import LocalStore
 
