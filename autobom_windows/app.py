@@ -17,11 +17,14 @@ def main(argv: list[str] | None = None) -> int:
         return run(rest)
     try:
         from autobom_windows.gui import main as gui_main
+
+        return gui_main(args)
     except Exception:  # 没有 PySide6 或没有桌面时退回命令行
+        if len(args) <= 1:
+            return 1  # 没有子命令也不是窗口启动：不弹命令行用法
         from autobom_windows.cli import run
 
         return run(args[1:])
-    return gui_main(args)
 
 
 if __name__ == "__main__":
