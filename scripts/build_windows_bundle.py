@@ -39,8 +39,6 @@ def build_portable(out_dir: Path, version: str) -> Path:
             "--hidden-import", "PySide6.QtWidgets",
             "--hidden-import", "PySide6.QtCore",
             "--hidden-import", "PySide6.QtGui",
-            "--hidden-import", "PySide6.shiboken6",
-            "--hidden-import", "shiboken6",
             "--exclude-module", "PySide6.QtQml",
             "--exclude-module", "PySide6.QtQuick",
             "--exclude-module", "PySide6.Qt3DCore",
