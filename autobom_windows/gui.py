@@ -143,13 +143,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"CLI 失败：{exc}（详见 {log_path}）", file=sys.stderr)
             return 1
     if QApplication is None or not has_display:
-        from .cli import run
-
-        if len(argv) > 1:
-            try:
-                return run(argv[1:])
-            except SystemExit:
-                raise
         if QApplication is None:
             raise ImportError(_GUI_IMPORT_ERROR.strip().splitlines()[-1] if _GUI_IMPORT_ERROR else "PySide6 不可用")
         raise RuntimeError("没有可用的显示环境（DISPLAY 未设置，也没有 QT_QPA_PLATFORM）：窗口模式无法启动")

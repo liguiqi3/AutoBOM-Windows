@@ -35,10 +35,6 @@ def main(argv: list[str] | None = None) -> int:
                 handle.write(traceback.format_exc())
         except OSError:
             pass
-        if len(args) > 1 and "--cli" in args:
-            from autobom_windows.cli import run
-
-            return run([item for item in args[1:] if item != "--cli"])
         return 1
 
 
