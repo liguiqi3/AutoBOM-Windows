@@ -4,6 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+_GUI_IMPORT_ERROR = ""
 try:
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (
@@ -20,8 +21,15 @@ try:
         QVBoxLayout,
         QWidget,
     )
-except Exception:  # pragma: no cover - 未安装 PySide6 时由 main() 退回命令行
+except Exception as _exc:  # pragma: no cover - 未安装 PySide6 时由 main() 退回命令行
+    import traceback as _traceback
+
+    _GUI_IMPORT_ERROR = _traceback.format_exc()
     QApplication = None  # type: ignore
+
+    class QMainWindow:  # type: ignore  # 占位基类：PySide6 导入失败时模块仍可加载（--cli / --version 不受影响）
+        def __init__(self, *args, **kwargs) -> None:
+            raise ImportError(f"PySide6 不可用：{_GUI_IMPORT_ERROR.strip().splitlines()[-1]}")
 
 
 class MainWindow(QMainWindow):  # type: ignore[misc]
@@ -142,7 +150,9 @@ def main(argv: list[str] | None = None) -> int:
                 return run(argv[1:])
             except SystemExit:
                 raise
-        return 1
+        if QApplication is None:
+            raise ImportError(_GUI_IMPORT_ERROR.strip().splitlines()[-1] if _GUI_IMPORT_ERROR else "PySide6 不可用")
+        raise RuntimeError("没有可用的显示环境（DISPLAY 未设置，也没有 QT_QPA_PLATFORM）：窗口模式无法启动")
     from .cli import build_parser
     from .store import LocalStore
 
