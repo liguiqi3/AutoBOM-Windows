@@ -1,7 +1,7 @@
 {
   "name": "autobom-windows",
   "private": true,
-  "version": "2.39.0",
+  "version": "2.40.0",
   "description": "AutoBOM Windows 桌面客户端（PySide6 / Qt）：离线本地模式，与 AutoBOM Web 同版本号",
   "scripts": {
     "release": "semantic-release",
