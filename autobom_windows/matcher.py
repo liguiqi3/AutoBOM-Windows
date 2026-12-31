@@ -42,8 +42,8 @@ def score_row(row: dict, material: dict) -> float | None:
     return min(score, 99.0)
 
 
-def match_bom(store: LocalStore, bom_id: int) -> list[MatchResult]:
-    materials = [dict(row) for row in store.materials()]
+def match_bom(store: LocalStore, bom_id: int, library_id: int | None = None) -> list[MatchResult]:
+    materials = [dict(row) for row in store.materials(library_id)]
     results: list[MatchResult] = []
     for row in store.bom_rows(bom_id):
         row_dict = dict(row)
@@ -59,4 +59,16 @@ def match_bom(store: LocalStore, bom_id: int) -> list[MatchResult]:
             status = "matched" if best[0] >= 70 else "review"
             store.set_match(int(row["id"]), best[1], best[0], status)
             results.append(MatchResult(int(row["id"]), best[1], best[0], status))
+    store.record_matching_run(bom_id, results)
     return results
+
+
+def candidates_for_row(row: dict, materials: list[dict], limit: int = 5) -> list[tuple[float, str]]:
+    """给一行列出得分最高的前几个候选（复核时手工改绑用）。"""
+    scored: list[tuple[float, str]] = []
+    for material in materials:
+        value = score_row(row, material)
+        if value is not None:
+            scored.append((value, material["material_code"]))
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    return scored[:limit]
